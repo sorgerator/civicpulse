@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>CivicPulse — Sarajevo Civic Issue Reporter &amp; Tracker</title>
+    <meta
+      name="description"
+      content="Report, upvote, and track local civic infrastructure issues with transparent status audit trails."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-workspace">Skip to civic workspace</a>
+
+    <header class="topbar">
+      <div class="topbar__brand">
+        <span class="brand-mark" aria-hidden="true">CP</span>
+        <div>
+          <h1 class="brand-title">CivicPulse</h1>
+          <p class="brand-subtitle">
+            <span id="city-badge" class="city-pill">Sarajevo</span>
+            <span>Public Infrastructure Tracker</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          class="btn btn--ghost btn--icon"
+          aria-label="Toggle dark mode"
+          title="Toggle color theme"
+        >
+          <span id="theme-toggle-icon" aria-hidden="true">☾</span>
+        </button>
+
+        <div id="auth-controls" class="auth-controls">
+          <button id="open-login-btn" type="button" class="btn btn--secondary">Sign In</button>
+          <button id="open-register-btn" type="button" class="btn btn--ghost">Register</button>
+        </div>
+
+        <button id="report-issue-btn" type="button" class="btn btn--primary">
+          + Report Issue
+        </button>
+      </div>
+    </header>
+
+    <section class="analytics-strip" aria-label="Civic analytics">
+      <div class="kpi-grid" id="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-card__label">Total Reports</span>
+          <strong class="kpi-card__value" id="kpi-total">—</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-card__label">Active Queue</span>
+          <strong class="kpi-card__value kpi-card__value--accent" id="kpi-active">—</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-card__label">Resolved</span>
+          <strong class="kpi-card__value kpi-card__value--success" id="kpi-resolved">—</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-card__label">Avg Resolution</span>
+          <strong class="kpi-card__value" id="kpi-avg-hours">—</strong>
+        </article>
+      </div>
+
+      <div class="category-summary" id="category-summary" aria-label="Top categories"></div>
+    </section>
+
+    <div class="mobile-view-tabs" role="tablist" aria-label="Workspace view">
+      <button
+        type="button"
+        role="tab"
+        id="tab-feed"
+        class="mobile-tab is-active"
+        aria-selected="true"
+        data-view="feed"
+      >
+        Issue Feed
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-map"
+        class="mobile-tab"
+        aria-selected="false"
+        data-view="map"
+      >
+        Interactive Map
+      </button>
+    </div>
+
+    <main id="main-workspace" class="workspace" data-mobile-view="feed">
+      <section class="map-panel" aria-label="Interactive issue map">
+        <div id="map-picker-banner" class="map-picker-banner" hidden>
+          <span>Click anywhere on the map to pin the issue location.</span>
+          <button id="cancel-pick-btn" type="button" class="btn btn--secondary btn--sm">
+            Cancel
+          </button>
+        </div>
+
+        <div id="map" class="map-canvas" aria-label="Sarajevo civic issues map"></div>
+
+        <div class="map-legend" aria-label="Map marker legend">
+          <span class="legend-item"><i class="dot dot--open"></i>Open</span>
+          <span class="legend-item"><i class="dot dot--acknowledged"></i>Acknowledged</span>
+          <span class="legend-item"><i class="dot dot--in_progress"></i>In Progress</span>
+          <span class="legend-item"><i class="dot dot--resolved"></i>Resolved</span>
+          <span class="legend-item"><i class="dot dot--rejected"></i>Rejected</span>
+        </div>
+      </section>
+
+      <section class="feed-panel" aria-label="Reported civic issues">
+        <form id="filter-form" class="filter-bar" autocomplete="off">
+          <div class="filter-bar__search">
+            <label for="filter-q" class="sr-only">Search issues</label>
+            <input
+              id="filter-q"
+              type="search"
+              class="input"
+              placeholder="Search title, street, or neighborhood..."
+            />
+          </div>
+
+          <div class="filter-bar__selects">
+            <label for="filter-status" class="sr-only">Filter by status</label>
+            <select id="filter-status" class="select">
+              <option value="">All statuses</option>
+              <option value="open">Open</option>
+              <option value="acknowledged">Acknowledged</option>
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+
+            <label for="filter-category" class="sr-only">Filter by category</label>
+            <select id="filter-category" class="select">
+              <option value="">All categories</option>
+              <option value="roads">Roads</option>
+              <option value="lighting">Lighting</option>
+              <option value="waste">Waste</option>
+              <option value="transit">Transit</option>
+              <option value="parks">Parks</option>
+              <option value="water">Water</option>
+              <option value="other">Other</option>
+            </select>
+
+            <label for="filter-severity" class="sr-only">Filter by severity</label>
+            <select id="filter-severity" class="select">
+              <option value="">All severities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+
+            <label for="filter-sort" class="sr-only">Sort issues</label>
+            <select id="filter-sort" class="select">
+              <option value="newest">Newest first</option>
+              <option value="upvotes">Most upvoted</option>
+              <option value="severity">Highest severity</option>
+            </select>
+
+            <button id="clear-filters-btn" type="button" class="btn btn--ghost btn--sm">
+              Reset
+            </button>
+          </div>
+        </form>
+
+        <div class="feed-meta">
+          <span id="feed-count" class="feed-count">Loading issues...</span>
+        </div>
+
+        <ul id="issue-list" class="issue-list" aria-live="polite"></ul>
+
+        <div id="feed-pagination" class="feed-pagination" hidden>
+          <button id="prev-page-btn" type="button" class="btn btn--secondary btn--sm">
+            Previous
+          </button>
+          <span id="page-indicator" class="page-indicator">Page 1</span>
+          <button id="next-page-btn" type="button" class="btn btn--secondary btn--sm">
+            Next
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Auth Modal -->
+    <dialog id="auth-modal" class="modal" aria-labelledby="auth-modal-title">
+      <div class="modal__header">
+        <h2 id="auth-modal-title" class="modal__title">Sign In to CivicPulse</h2>
+        <button type="button" class="btn btn--ghost btn--icon" data-close-modal aria-label="Close">
+          ✕
+        </button>
+      </div>
+
+      <div class="modal__tabs" role="tablist">
+        <button type="button" id="auth-tab-login" class="modal-tab is-active" data-auth-mode="login">
+          Sign In
+        </button>
+        <button type="button" id="auth-tab-register" class="modal-tab" data-auth-mode="register">
+          Create Account
+        </button>
+      </div>
+
+      <form id="auth-form" class="modal__body">
+        <div id="auth-name-group" class="form-group" hidden>
+          <label for="auth-name" class="form-label">Full Name</label>
+          <input id="auth-name" type="text" class="input" maxlength="100" placeholder="Tarik Sorguč" />
+        </div>
+
+        <div class="form-group">
+          <label for="auth-email" class="form-label">Email</label>
+          <input
+            id="auth-email"
+            type="email"
+            class="input"
+            required
+            placeholder="you@example.com"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="auth-password" class="form-label">Password</label>
+          <input
+            id="auth-password"
+            type="password"
+            class="input"
+            required
+            minlength="8"
+            placeholder="Minimum 8 characters"
+          />
+        </div>
+
+        <p id="auth-error" class="form-error" role="alert" hidden></p>
+
+        <div id="demo-fill-box" class="demo-box" hidden>
+          <span class="demo-box__label">Quick Demo Accounts:</span>
+          <div class="demo-box__actions">
+            <button type="button" id="fill-citizen-btn" class="btn btn--secondary btn--sm">
+              Fill Citizen
+            </button>
+            <button type="button" id="fill-moderator-btn" class="btn btn--secondary btn--sm">
+              Fill Moderator
+            </button>
+          </div>
+        </div>
+
+        <div class="modal__footer">
+          <button type="button" class="btn btn--ghost" data-close-modal>Cancel</button>
+          <button type="submit" id="auth-submit-btn" class="btn btn--primary">Sign In</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Report / Edit Issue Modal -->
+    <dialog id="issue-form-modal" class="modal modal--wide" aria-labelledby="issue-form-title">
+      <div class="modal__header">
+        <h2 id="issue-form-title" class="modal__title">Report a Civic Issue</h2>
+        <button type="button" class="btn btn--ghost btn--icon" data-close-modal aria-label="Close">
+          ✕
+        </button>
+      </div>
+
+      <form id="issue-form" class="modal__body">
+        <div class="form-group">
+          <label for="issue-title" class="form-label">Title</label>
+          <input
+            id="issue-title"
+            type="text"
+            class="input"
+            required
+            minlength="5"
+            maxlength="140"
+            placeholder="e.g., Broken streetlight on Ferhadija pedestrian zone"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="issue-category" class="form-label">Category</label>
+            <select id="issue-category" class="select" required>
+              <option value="roads">Roads</option>
+              <option value="lighting">Lighting</option>
+              <option value="waste">Waste</option>
+              <option value="transit">Transit</option>
+              <option value="parks">Parks</option>
+              <option value="water">Water</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="issue-severity" class="form-label">Severity</label>
+            <select id="issue-severity" class="select" required>
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="issue-neighborhood" class="form-label">Neighborhood</label>
+            <input
+              id="issue-neighborhood"
+              type="text"
+              class="input"
+              required
+              minlength="2"
+              maxlength="80"
+              list="sarajevo-neighborhoods"
+              placeholder="e.g., Centar"
+            />
+            <datalist id="sarajevo-neighborhoods">
+              <option value="Centar"></option>
+              <option value="Stari Grad"></option>
+              <option value="Marijin Dvor"></option>
+              <option value="Grbavica"></option>
+              <option value="Skenderija"></option>
+              <option value="Novo Sarajevo"></option>
+              <option value="Novi Grad"></option>
+              <option value="Ilidža"></option>
+              <option value="Ciglane"></option>
+              <option value="Vogošća"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="issue-description" class="form-label">Description</label>
+          <textarea
+            id="issue-description"
+            class="textarea"
+            rows="4"
+            required
+            minlength="10"
+            maxlength="2000"
+            placeholder="Describe the location, hazard, and what needs attention..."
+          ></textarea>
+        </div>
+
+        <div class="location-picker-row">
+          <div class="form-group">
+            <label for="issue-lat" class="form-label">Latitude</label>
+            <input id="issue-lat" type="number" step="0.000001" class="input mono" required />
+          </div>
+          <div class="form-group">
+            <label for="issue-lng" class="form-label">Longitude</label>
+            <input id="issue-lng" type="number" step="0.000001" class="input mono" required />
+          </div>
+          <div class="location-picker-row__btn">
+            <button type="button" id="pick-on-map-btn" class="btn btn--secondary">
+              Pick on Map
+            </button>
+          </div>
+        </div>
+
+        <p id="issue-form-error" class="form-error" role="alert" hidden></p>
+
+        <div class="modal__footer">
+          <button type="button" class="btn btn--ghost" data-close-modal>Cancel</button>
+          <button type="submit" id="issue-form-submit-btn" class="btn btn--primary">
+            Submit Report
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Issue Detail & Audit Trail Modal -->
+    <dialog id="issue-detail-modal" class="modal modal--wide" aria-labelledby="detail-title">
+      <div class="modal__header">
+        <div>
+          <div id="detail-badges" class="badge-row"></div>
+          <h2 id="detail-title" class="modal__title">Issue Details</h2>
+        </div>
+        <button type="button" class="btn btn--ghost btn--icon" data-close-modal aria-label="Close">
+          ✕
+        </button>
+      </div>
+
+      <div class="modal__body detail-body">
+        <p id="detail-meta" class="detail-meta"></p>
+        <p id="detail-description" class="detail-description"></p>
+
+        <div class="detail-actions">
+          <button type="button" id="detail-upvote-btn" class="btn btn--secondary">
+            ▲ Upvote (<span id="detail-upvote-count">0</span>)
+          </button>
+          <div id="detail-owner-actions" class="detail-owner-actions" hidden>
+            <button type="button" id="detail-edit-btn" class="btn btn--ghost">Edit</button>
+            <button type="button" id="detail-delete-btn" class="btn btn--danger">Delete</button>
+          </div>
+        </div>
+
+        <section id="moderator-triage-box" class="triage-box" hidden>
+          <h3 class="triage-box__title">Moderator Triage</h3>
+          <form id="triage-form" class="triage-form">
+            <div class="form-group">
+              <label for="triage-status" class="form-label">Transition Status To</label>
+              <select id="triage-status" class="select"></select>
+            </div>
+            <div class="form-group">
+              <label for="triage-note" class="form-label">Audit Note (optional)</label>
+              <input
+                id="triage-note"
+                type="text"
+                class="input"
+                maxlength="500"
+                placeholder="e.g., Dispatched maintenance crew"
+              />
+            </div>
+            <p id="triage-error" class="form-error" role="alert" hidden></p>
+            <button type="submit" class="btn btn--primary btn--sm">Update Status</button>
+          </form>
+        </section>
+
+        <section class="timeline-section">
+          <h3 class="timeline-section__title">Status Audit Trail</h3>
+          <ol id="detail-timeline" class="timeline"></ol>
+        </section>
+      </div>
+    </dialog>
+
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

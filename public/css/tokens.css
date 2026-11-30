@@ -1,0 +1,105 @@
+:root {
+  /* Surfaces */
+  --bg-page: #f4f6f8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef2f5;
+  --bg-hover: #f8fafc;
+
+  /* Borders */
+  --border-subtle: #dce3ea;
+  --border-strong: #b8c4d0;
+
+  /* Text (WCAG AA compliant contrast on light backgrounds) */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #526173;
+
+  /* Brand Accent (Civic Teal) */
+  --accent-500: #0f766e;
+  --accent-600: #115e59;
+  --accent-100: #ccfbf1;
+  --accent-text: #0f524c;
+
+  /* Semantic Status Colors */
+  --status-open-bg: #fef2f2;
+  --status-open-fg: #b91c1c;
+  --status-open-dot: #dc2626;
+
+  --status-ack-bg: #eff6ff;
+  --status-ack-fg: #1d4ed8;
+  --status-ack-dot: #2563eb;
+
+  --status-prog-bg: #fffbeb;
+  --status-prog-fg: #b45309;
+  --status-prog-dot: #d97706;
+
+  --status-res-bg: #ecfdf5;
+  --status-res-fg: #047857;
+  --status-res-dot: #059669;
+
+  --status-rej-bg: #f1f5f9;
+  --status-rej-fg: #475569;
+  --status-rej-dot: #64748b;
+
+  --danger-500: #dc2626;
+  --danger-600: #b91c1c;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii & Elevation */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-md: 0 8px 20px rgb(15 23 42 / 0.1);
+  --shadow-lg: 0 18px 40px rgb(15 23 42 / 0.18);
+
+  --transition-fast: 150ms ease;
+}
+
+[data-theme='dark'] {
+  --bg-page: #0b1117;
+  --bg-surface: #131c26;
+  --bg-subtle: #1a2634;
+  --bg-hover: #1e2b3a;
+
+  --border-subtle: #263445;
+  --border-strong: #394c63;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent-500: #14b8a6;
+  --accent-600: #0d9488;
+  --accent-100: #134e4a;
+  --accent-text: #5eead4;
+
+  --status-open-bg: #3f1519;
+  --status-open-fg: #fca5a5;
+  --status-open-dot: #f87171;
+
+  --status-ack-bg: #172554;
+  --status-ack-fg: #93c5fd;
+  --status-ack-dot: #60a5fa;
+
+  --status-prog-bg: #451a03;
+  --status-prog-fg: #fcd34d;
+  --status-prog-dot: #fbbf24;
+
+  --status-res-bg: #064e3b;
+  --status-res-fg: #6ee7b7;
+  --status-res-dot: #34d399;
+
+  --status-rej-bg: #1e293b;
+  --status-rej-fg: #cbd5e1;
+  --status-rej-dot: #94a3b8;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 8px 20px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 18px 40px rgb(0 0 0 / 0.6);
+}
