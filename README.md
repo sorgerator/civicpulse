@@ -1,6 +1,10 @@
 # CivicPulse
 
+[![CI](https://github.com/sorgerator/civicpulse/actions/workflows/ci.yml/badge.svg)](https://github.com/sorgerator/civicpulse/actions/workflows/ci.yml)
+
 > A full-stack civic infrastructure issue reporting, community prioritization, and municipal triage platform built with **Node.js**, **Express**, **PostgreSQL**, and **Vanilla ES Modules**.
+
+**Live Demo:** [https://civicpulse-4v54.onrender.com/](https://civicpulse-4v54.onrender.com/) *(Hosted on Render's free tier — the first request may take ~30 seconds to wake up. See [Demo Accounts](#demo-accounts) below to test Citizen and Moderator workflows.)*
 
 CivicPulse empowers residents to pinpoint neighborhood infrastructure problems (roads, street lighting, waste, transit, water, parks) on an interactive OpenStreetMap interface, upvote high-impact reports, and follow transparent, auditable status transitions managed by municipal moderators.
 
