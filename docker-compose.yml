@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: civicpulse
+      POSTGRES_PASSWORD: civicpulse
+      POSTGRES_DB: civicpulse
+    ports:
+      - "${PG_HOST_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U civicpulse -d civicpulse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: development
+      DATABASE_URL: postgres://civicpulse:civicpulse@db:5432/civicpulse
+      DATABASE_SSL: "false"
+      JWT_SECRET: local-docker-dev-secret-change-in-production-32chars
+      COOKIE_NAME: civicpulse_token
+      CITY_NAME: Sarajevo
+      CITY_LAT: 43.8563
+      CITY_LNG: 18.4131
+      CITY_ZOOM: 13
+      DEMO_MODE: "true"
+    command: ["sh", "-c", "node db/migrate.js up && node db/seed.js && node src/server.js"]
+
+volumes:
+  pgdata:

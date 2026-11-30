@@ -1,0 +1,35 @@
+databases:
+  - name: civicpulse-db
+    databaseName: civicpulse
+    user: civicpulse
+    plan: free
+
+services:
+  - type: web
+    name: civicpulse
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: node db/migrate.js up && node db/seed.js && node src/server.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: civicpulse-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CITY_NAME
+        value: Sarajevo
+      - key: CITY_LAT
+        value: "43.8563"
+      - key: CITY_LNG
+        value: "18.4131"
+      - key: CITY_ZOOM
+        value: "13"
+      - key: DEMO_MODE
+        value: "true"
